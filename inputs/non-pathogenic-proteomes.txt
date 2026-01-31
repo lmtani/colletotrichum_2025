@@ -1,0 +1,8 @@
+"Colletotrichum orbiculare" AMCV00000000.1
+"Colletotrichum gloeosporioides" AMYD00000000.1
+"Colletotrichum higginsianum" LTAN00000000.1
+"Colletotrichum tofieldiae" LFHQ00000000.1
+"Colletotrichum graminicola" ACOD00000000.1
+"Colletotrichum orchidophilum" MJBS00000000.1
+"Colletotrichum fioriniae" JARH00000000.1
+"Colletotrichum nymphaeae" JEMN00000000.1

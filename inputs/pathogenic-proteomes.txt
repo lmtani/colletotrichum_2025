@@ -1,0 +1,3 @@
+"Colletotrichum musicola" WIGM00000000
+"Colletotrichum plurivorum" WIGO00000000
+"Colletotrichum sojae" WIGN00000000

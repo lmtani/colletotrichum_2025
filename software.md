@@ -35,6 +35,7 @@ Estas ferramentas tiveram seus endereços explicitamente listados nos materiais 
     *   *Link sugerido:* `http://effectorp.csiro.au/`
 *   **OrthoFinder:** Software para inferência de ortogrupos e genômica comparativa.
     *   *Link sugerido (GitHub):* `https://github.com/davidemms/OrthoFinder`
+    * quay.io/biocontainers/orthofinder:2.5.5--hdfd78af_2
 *   **T-REKs:** Algoritmo para identificação de repetições em tandem (comum em efetores).
     *   *Link sugerido:* `https://bioinfo.lifl.fr/T-REKS/`
 *   **PHI-base:** Banco de dados de interações patógeno-hospedeiro para anotação funcional.

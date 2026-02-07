@@ -1,0 +1,33 @@
+- name: "Test SignalP with C. truncatum subset"
+  tags:
+    - signalp
+    - integration
+  command: >
+    miniwdl run
+    --task SignalP
+    -i tests/tasks/signalp/inputs.json
+    -d test-output/.
+    wdl/tasks/signalp.wdl
+  files:
+    - path: "test-output/out/prediction_results/prediction_results.txt"
+      should_exist: true
+      contains:
+        - "# SignalP-6.0"
+        - "Prediction"
+      must_not_contain:
+        - "ERROR"
+    - path: "test-output/out/output_gff3/output.gff3"
+      should_exist: true
+      contains:
+        - "gff-version 3"
+        - "SignalP-6.0"
+    - path: "test-output/out/region_gff3/region_output.gff3"
+      should_exist: true
+      contains:
+        - "gff-version 3"
+    - path: "test-output/out/processed_fasta/processed_entries.fasta"
+      should_exist: true
+    - path: "test-output/out/output_json/output.json"
+      should_exist: true
+      contains:
+        - "failedjobs"

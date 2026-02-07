@@ -1,0 +1,17 @@
+- name: "Test PredGPI with C. truncatum subset"
+  tags:
+    - predgpi
+    - integration
+  command: >
+    miniwdl run
+    --task PredGPI
+    -i tests/tasks/predgpi/inputs.json
+    -d test-output/.
+    wdl/tasks/predgpi.wdl
+  files:
+    - path: "test-output/out/gpi_results/gpi_results.gff3"
+      should_exist: true
+      contains:
+        - "PredGPI"
+        - "Chain"
+        - "GPI-anchor"

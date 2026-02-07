@@ -1,0 +1,21 @@
+- name: "Test Pepstats with C. truncatum subset"
+  tags:
+    - pepstats
+    - integration
+  command: >
+    miniwdl run
+    --task Pepstats
+    -i tests/tasks/pepstats/inputs.json
+    -d test-output/.
+    wdl/tasks/pepstats.wdl
+  files:
+    - path: "test-output/out/composition_stats/composition_stats.txt"
+      should_exist: true
+      contains:
+        - "PEPSTATS of"
+        - "Residues"
+        - "C = Cys"
+    - path: "test-output/out/small_cysteine_rich/small_cysteine_rich.fasta"
+      should_exist: true
+      contains:
+        - ">"

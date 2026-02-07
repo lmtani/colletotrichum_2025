@@ -1,0 +1,31 @@
+- name: "Test OrthofinderFromTarGz with tiny proteomes"
+  tags:
+    - orthofinder
+    - integration
+  command: >
+    miniwdl run
+    --task OrthofinderFromTarGz
+    -i tests/tasks/orthofinder/inputs.json
+    -d test-output/.
+    wdl/tasks/orthofinder.wdl
+  files:
+    - path: "test-output/out/results_tar_gz/orthofinder_results.tar.gz"
+      should_exist: true
+    - path: "test-output/out/orthogroups_genecount/Orthogroups.GeneCount.tsv"
+      should_exist: true
+      contains:
+        - "Orthogroup"
+      must_not_contain:
+        - "ERROR"
+    - path: "test-output/out/orthogroups_tsv/Orthogroups.tsv"
+      should_exist: true
+      contains:
+        - "Orthogroup"
+    - path: "test-output/out/orthogroups_txt/Orthogroups.txt"
+      should_exist: true
+    - path: "test-output/out/orthogroups_singlecopy_orthologues/Orthogroups_SingleCopyOrthologues.txt"
+      should_exist: true
+    - path: "test-output/out/ortogroups_unassigned_genes/Orthogroups_UnassignedGenes.tsv"
+      should_exist: true
+      contains:
+        - "Orthogroup"

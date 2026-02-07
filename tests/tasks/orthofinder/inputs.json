@@ -1,0 +1,4 @@
+{
+  "OrthofinderFromTarGz.proteomes_tar_gz": "tests/data/tiny_proteomes.tar.gz",
+  "OrthofinderFromTarGz.threads": 2
+}

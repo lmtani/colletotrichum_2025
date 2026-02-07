@@ -1,2 +1,3 @@
 data/
-releases
+releases/
+.venv/

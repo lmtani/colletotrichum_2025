@@ -41,9 +41,11 @@ task OrthofinderFromTarGz {
     File results_tar_gz = "orthofinder_results.tar.gz"
 
     # Arquivos úteis já “expostos” (sem precisar extrair o tar.gz)
-    Array[File] orthogroups_tables = glob("~{results_dirname}/Results_*/Orthogroups/*.tsv")
-    Array[File] overall_stats      = glob("~{results_dirname}/Results_*/Statistics_Overall.tsv")
-    Array[File] species_tree_files = glob("~{results_dirname}/Results_*/Species_Tree/*")
+    File orthogroups_genecount = "~{results_dirname}/Results_~{run_name}/Orthogroups/Orthogroups.GeneCount.tsv"
+    File orthogroups_tsv = "~{results_dirname}/Results_~{run_name}/Orthogroups/Orthogroups.tsv"
+    File orthogroups_txt = "~{results_dirname}/Results_~{run_name}/Orthogroups/Orthogroups.txt"
+    File orthogroups_singlecopy_orthologues = "~{results_dirname}/Results_~{run_name}/Orthogroups/Orthogroups_SingleCopyOrthologues.txt"
+    File ortogroups_unassigned_genes = "~{results_dirname}/Results_~{run_name}/Orthogroups/Orthogroups_UnassignedGenes.tsv"
   }
 
   runtime {

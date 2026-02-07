@@ -1,0 +1,25 @@
+- name: "Test TMHMM with C. truncatum subset"
+  tags:
+    - tmhmm
+    - integration
+  command: >
+    miniwdl run
+    --task TMHMM
+    -i tests/tasks/tmhmm/inputs.json
+    -d test-output/.
+    wdl/tasks/tmhmm.wdl
+  files:
+    - path: "test-output/out/long_output/tmhmm_long.txt"
+      should_exist: true
+      contains:
+        - "TMHMM2.0"
+        - "Length:"
+        - "Number of predicted TMHs:"
+      must_not_contain:
+        - "Error"
+    - path: "test-output/out/short_output/tmhmm_short.txt"
+      should_exist: true
+      contains:
+        - "len="
+        - "PredHel="
+        - "Topology="

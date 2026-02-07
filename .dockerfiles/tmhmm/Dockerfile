@@ -23,4 +23,6 @@ RUN tar -xzf /tmp/${TMHMM_TARBALL} -C /opt/ \
     && ln -s /opt/tmhmm/bin/tmhmm /usr/local/bin/tmhmm \
     && ln -s /opt/tmhmm/bin/tmhmmformat.pl /usr/local/bin/tmhmmformat.pl
 
-ENTRYPOINT ["tmhmm"]
+WORKDIR /tmp
+
+ENTRYPOINT ["/opt/tmhmm/bin/tmhmm"]

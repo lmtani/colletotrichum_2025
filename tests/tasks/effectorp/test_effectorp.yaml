@@ -1,0 +1,28 @@
+- name: "Test EffectorP with C. truncatum subset"
+  tags:
+    - effectorp
+    - integration
+  command: >
+    miniwdl run
+    --task EffectorP
+    -i tests/tasks/effectorp/inputs.json
+    -d test-output/.
+    wdl/tasks/effectorp.wdl
+  files:
+    - path: "test-output/out/predictions/predictions.tsv"
+      should_exist: true
+      contains:
+        - "Cytoplasmic effector"
+        - "Apoplastic effector"
+        - "Non-effector"
+        - "Prediction"
+      must_not_contain:
+        - "Error"
+    - path: "test-output/out/effectors_fasta/effectors.fasta"
+      should_exist: true
+      contains:
+        - ">"
+    - path: "test-output/out/non_effectors_fasta/non_effectors.fasta"
+      should_exist: true
+      contains:
+        - ">"

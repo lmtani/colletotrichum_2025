@@ -14,10 +14,18 @@ colletotrichum_2025/
 ├── scripts/
 │   ├── download_ncbi_faa.py       # Download de proteomas do NCBI (280 linhas)
 │   └── orthofinder-create-dashboard.py  # Gera dashboard HTML de resultados OrthoFinder (520 linhas)
+├── .dockerfiles/
+│   ├── signalp/                   # Dockerfile + tarball SignalP 6.0i
+│   ├── tmhmm/                     # Dockerfile + tarball TMHMM 2.0d
+│   ├── effectorp/                 # Dockerfile EffectorP 3.0 (clona do GitHub)
+│   └── interproscan/              # Dockerfile + tarball InterProScan 5.77-108.0
 ├── wdl/
 │   ├── tasks/
-│   │   ├── orthofinder.wdl        # Task WDL: roda OrthoFinder via Docker
-│   │   └── signalp.wdl            # Task WDL: SignalP (placeholder, vazio)
+│   │   ├── orthofinder.wdl        # Task WDL: OrthoFinder
+│   │   ├── signalp.wdl            # Task WDL: SignalP 6.0i
+│   │   ├── tmhmm.wdl              # Task WDL: TMHMM 2.0d
+│   │   ├── effectorp.wdl          # Task WDL: EffectorP 3.0
+│   │   └── interproscan.wdl       # Task WDL: InterProScan 5.77-108.0
 │   └── workflow/
 │       ├── test.wdl               # Workflow principal (chama orthofinder task)
 │       └── test.json              # Parametros de input do workflow
@@ -41,7 +49,8 @@ colletotrichum_2025/
 - **Gerenciador de pacotes:** uv
 - **Dependencias Python:** biopython, matplotlib, pandas, pyyaml, requests
 - **Orquestracao:** WDL (Workflow Description Language) - compativel com Cromwell/miniwdl
-- **Container:** OrthoFinder v2.5.5 via Docker (`quay.io/biocontainers/orthofinder:2.5.5--hdfd78af_2`)
+- **Containers Docker:** OrthoFinder v2.5.5 (`quay.io/biocontainers/orthofinder`), SignalP 6.0i, TMHMM 2.0d, EffectorP 3.0, InterProScan 5.77-108.0
+- **Testes:** pytest-workflow + miniwdl (testes de integracao das tasks WDL)
 - **Documentacao:** Markdown em portugues (PT-BR)
 
 ## Fluxo do pipeline
@@ -49,7 +58,10 @@ colletotrichum_2025/
 1. **Aquisicao de dados** - `scripts/download_ncbi_faa.py` baixa proteomas do NCBI usando accessions de `inputs/*.txt`, salva FASTAs em `data/proteomes/` e metadados em `assemblies_used.yaml`
 2. **Analise OrthoFinder** - `wdl/workflow/test.wdl` executa OrthoFinder em container Docker, recebendo `proteomes.tar.gz` como input e gerando tabelas de ortologos
 3. **Dashboard** - `scripts/orthofinder-create-dashboard.py` processa resultados OrthoFinder e gera `report.html` com metricas, graficos e matriz de comparacao pareada
-4. **Passos futuros (planejados):** SignalP (predicao de peptideo sinal), TMHMM (dominios transmembrana), EffectorP (predicao de efetores), InterProScan (anotacao funcional)
+4. **SignalP** - predicao de peptideo sinal (task WDL + testes prontos)
+5. **TMHMM** - predicao de dominios transmembrana (task WDL + testes prontos)
+6. **EffectorP** - predicao de efetores citoplasmaticos/apoplasticos (task WDL + testes prontos)
+7. **InterProScan** - anotacao funcional com multiplos bancos (task WDL + testes prontos)
 
 ## Comandos uteis
 
@@ -65,6 +77,101 @@ uv run python scripts/orthofinder-create-dashboard.py data/outputs/orthofinder/
 
 # Executar workflow WDL (requer miniwdl ou cromwell)
 miniwdl run wdl/workflow/test.wdl -i wdl/workflow/test.json
+```
+
+## Como adicionar uma nova ferramenta bioinformatica ao pipeline
+
+Padrao repetido para SignalP, TMHMM, EffectorP e InterProScan. Tres etapas:
+
+### 1. Docker image (`.dockerfiles/<tool>/`)
+
+- Criar `Dockerfile` no diretorio `.dockerfiles/<tool>/`
+- Se a ferramenta requer tarball proprietario (SignalP, TMHMM): usar `COPY` + `RUN tar` + `rm`
+- Se clona de repositorio publico (EffectorP): usar `RUN git clone`
+- Se tarball muito grande (InterProScan ~6GB): usar `ADD` (auto-extrai sem camada extra)
+- Definir `WORKDIR /tmp` se a ferramenta gera arquivos temporarios no diretorio corrente
+- Usar path completo no `ENTRYPOINT` (ex: `/opt/tool/bin/tool`) para evitar quebra de auto-deteccao de basedir via `$0` quando ha symlinks
+- Build: `docker build -t <tool>:<version> .dockerfiles/<tool>/`
+- Testar manualmente antes de criar WDL: `docker run --rm -v $(pwd)/tests/data:/data <tool>:<version> /data/Colletotrichum_truncatum_2020.subset_100.faa`
+
+### 2. Task WDL (`wdl/tasks/<tool>.wdl`)
+
+```wdl
+version 1.0
+
+task ToolName {
+  input {
+    File fasta
+    String extra_args = ""
+  }
+
+  command <<<
+    set -euo pipefail
+    /opt/tool/bin/tool ~{extra_args} "~{fasta}" > output.txt
+  >>>
+
+  output {
+    File result = "output.txt"
+  }
+
+  runtime {
+    docker: "tool:version"
+    memory: "4 GB"
+    cpu: 1
+  }
+}
+```
+
+- Ferramentas que escrevem em stdout (TMHMM): redirecionar com `>`
+- Ferramentas com flags de output (SignalP, EffectorP, InterProScan): usar `-o`/`-b` e referenciar arquivos pelo nome
+- Sempre incluir `set -euo pipefail` no command
+- `extra_args` permite flexibilidade sem alterar o WDL
+
+### 3. Testes pytest-workflow (`tests/tasks/<tool>/`)
+
+Tres arquivos necessarios:
+
+**`inputs.json`** - parametros WDL com notacao `TaskName.param`:
+```json
+{
+  "ToolName.fasta": "tests/data/Colletotrichum_truncatum_2020.subset_100.faa"
+}
+```
+
+**`test_<tool>.yaml`** - definicao pytest-workflow:
+```yaml
+- name: "Test ToolName with C. truncatum subset"
+  tags:
+    - toolname
+    - integration
+  command: >
+    miniwdl run
+    --task ToolName
+    -i tests/tasks/<tool>/inputs.json
+    -d test-output/.
+    wdl/tasks/<tool>.wdl
+  files:
+    - path: "test-output/out/<output_name>/<filename>"
+      should_exist: true
+      contains:
+        - "expected string"
+```
+
+**`test_custom_validation.py`** - validacoes programaticas:
+```python
+import json, pathlib, pytest
+
+@pytest.mark.workflow("Test ToolName with C. truncatum subset")
+def test_example(workflow_dir):
+    f = pathlib.Path(workflow_dir, "test-output", "out", "<output_name>", "<filename>")
+    assert f.exists()
+    # validar conteudo, contagem de linhas, estrutura, etc.
+```
+
+**IMPORTANTE:** arquivos novos precisam estar no git staging antes de rodar testes (por causa do `--git-aware` no pytest):
+```bash
+git add wdl/tasks/<tool>.wdl tests/tasks/<tool>/
+uv run pytest tests/tasks/<tool>/ -v --tag <tool> --symlink --kwdof
 ```
 
 ## Especies analisadas

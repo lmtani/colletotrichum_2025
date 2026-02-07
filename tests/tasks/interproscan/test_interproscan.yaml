@@ -1,0 +1,23 @@
+- name: "Test InterProScan with C. truncatum subset"
+  tags:
+    - interproscan
+    - integration
+  command: >
+    miniwdl run
+    --task InterProScan
+    -i tests/tasks/interproscan/inputs.json
+    -d test-output/.
+    wdl/tasks/interproscan.wdl
+  files:
+    - path: "test-output/out/output_tsv/interproscan_output.tsv"
+      should_exist: true
+      contains:
+        - "Pfam"
+      must_not_contain:
+        - "ERROR"
+    - path: "test-output/out/output_gff3/interproscan_output.gff3"
+      should_exist: true
+      contains:
+        - "gff-version 3"
+    - path: "test-output/out/output_json/interproscan_output.json"
+      should_exist: true

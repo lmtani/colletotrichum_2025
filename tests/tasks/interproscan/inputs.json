@@ -1,0 +1,4 @@
+{
+  "InterProScan.fasta": "tests/data/Colletotrichum_truncatum_2020.subset_100.faa",
+  "InterProScan.cpu": 2
+}

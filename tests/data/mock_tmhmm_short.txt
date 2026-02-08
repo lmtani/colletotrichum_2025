@@ -1,0 +1,5 @@
+XP_036584618.1	len=122	ExpAA=0.01	First60=0.00	PredHel=0	Topology=o
+XP_036575966.1	len=120	ExpAA=0.02	First60=0.01	PredHel=0	Topology=o
+XP_036586291.1	len=75	ExpAA=18.50	First60=18.50	PredHel=1	Topology=o5-27i
+XP_036578154.1	len=110	ExpAA=45.30	First60=22.10	PredHel=2	Topology=o10-32i80-102o
+XP_036586208.1	len=85	ExpAA=0.00	First60=0.00	PredHel=0	Topology=o

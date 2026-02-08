@@ -1,0 +1,4 @@
+{
+  "FilterSignalP.prediction_results": "tests/data/mock_signalp_predictions.txt",
+  "FilterSignalP.fasta": "tests/data/mock_filter_input.fasta"
+}

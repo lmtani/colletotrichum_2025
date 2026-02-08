@@ -1,0 +1,20 @@
+- name: "Test FilterPredGPI with mock data"
+  tags:
+    - filter_predgpi
+    - integration
+  command: >
+    miniwdl run
+    --task FilterPredGPI
+    -i tests/tasks/filter_predgpi/inputs.json
+    -d test-output/.
+    wdl/tasks/filter_predgpi.wdl
+  files:
+    - path: "test-output/out/filtered_fasta/no_gpi.fasta"
+      should_exist: true
+      contains:
+        - "XP_036584618.1"
+        - "XP_036575966.1"
+        - "XP_036578154.1"
+        - "XP_036586208.1"
+      must_not_contain:
+        - "XP_036586291.1"

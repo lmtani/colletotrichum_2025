@@ -25,7 +25,7 @@ with open("~{prediction_results}") as fh:
         if len(fields) < 2:
             continue
 
-        seq_id = fields[0]
+        seq_id = fields[0].split()[0]
         prediction = fields[1]
 
         if prediction == "SP":

@@ -24,6 +24,10 @@ workflow EffectorPrediction {
     Int min_cysteines = 4
     Float min_cysteine_pct = 2.0
     Boolean fungal_mode = true
+
+    # CPU/thread settings (only for tools that support it)
+    Int signalp_cpu = 8
+    Int interproscan_cpu = 8
   }
 
   # Step 1: Preprocess FASTA (remove short sequences, non-M starts, internal stops)
@@ -37,7 +41,8 @@ workflow EffectorPrediction {
   call signalp.SignalP {
     input:
       fasta = PreprocessFasta.filtered_fasta,
-      organism = organism
+      organism = organism,
+      cpu = signalp_cpu
   }
 
   # Step 3: Filter SignalP - extract only sequences with SP
@@ -93,7 +98,8 @@ workflow EffectorPrediction {
   # Step 10: InterProScan - annotate predicted effectors
   call interproscan.InterProScan {
     input:
-      fasta = EffectorP.effectors_fasta
+      fasta = EffectorP.effectors_fasta,
+      cpu = interproscan_cpu
   }
 
   output {

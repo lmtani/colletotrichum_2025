@@ -1,0 +1,5 @@
+{
+  "FilterTMHMM.tmhmm_short": "tests/data/mock_tmhmm_short.txt",
+  "FilterTMHMM.fasta": "tests/data/mock_filter_input.fasta",
+  "FilterTMHMM.sp_max_end": 70
+}

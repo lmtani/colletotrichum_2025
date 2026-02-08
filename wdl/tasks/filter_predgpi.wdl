@@ -25,7 +25,7 @@ with open("~{gpi_gff3}") as fh:
         if len(fields) < 3:
             continue
 
-        seq_id = fields[0]  # seqname (column 1)
+        seq_id = fields[0].split()[0]  # seqname (column 1)
         feature = fields[2]  # feature type (column 3)
 
         if feature == "GPI-anchor":

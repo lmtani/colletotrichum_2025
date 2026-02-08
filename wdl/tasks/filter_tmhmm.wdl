@@ -28,7 +28,7 @@ with open("~{tmhmm_short}") as fh:
         if len(fields) < 5:
             continue
 
-        seq_id = fields[0]
+        seq_id = fields[0].split()[0]
 
         # Extract PredHel count (field with "PredHel=N")
         pred_hel = None

@@ -1,0 +1,4 @@
+{
+  "FilterPredGPI.gpi_gff3": "tests/data/mock_predgpi.gff3",
+  "FilterPredGPI.fasta": "tests/data/mock_filter_input.fasta"
+}

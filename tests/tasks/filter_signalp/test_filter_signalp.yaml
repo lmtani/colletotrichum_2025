@@ -1,0 +1,19 @@
+- name: "Test FilterSignalP with mock data"
+  tags:
+    - filter_signalp
+    - integration
+  command: >
+    miniwdl run
+    --task FilterSignalP
+    -i tests/tasks/filter_signalp/inputs.json
+    -d test-output/.
+    wdl/tasks/filter_signalp.wdl
+  files:
+    - path: "test-output/out/secretome_fasta/secretome.fasta"
+      should_exist: true
+      contains:
+        - "XP_036586291.1"
+        - "XP_036586208.1"
+      must_not_contain:
+        - "XP_036584618.1"
+        - "XP_036578154.1"

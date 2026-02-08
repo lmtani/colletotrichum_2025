@@ -1,0 +1,20 @@
+- name: "Test FilterTMHMM with mock data"
+  tags:
+    - filter_tmhmm
+    - integration
+  command: >
+    miniwdl run
+    --task FilterTMHMM
+    -i tests/tasks/filter_tmhmm/inputs.json
+    -d test-output/.
+    wdl/tasks/filter_tmhmm.wdl
+  files:
+    - path: "test-output/out/filtered_fasta/no_tm.fasta"
+      should_exist: true
+      contains:
+        - "XP_036584618.1"
+        - "XP_036575966.1"
+        - "XP_036586208.1"
+        - "XP_036586291.1"
+      must_not_contain:
+        - "XP_036578154.1"

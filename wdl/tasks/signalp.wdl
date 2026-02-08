@@ -5,6 +5,7 @@ task SignalP {
     File fasta
     String organism = "euk"
     String output_format = "none"
+    Int cpu = 1
     String extra_args = ""
   }
 
@@ -17,6 +18,7 @@ task SignalP {
       --organism "~{organism}" \
       --output_dir signalp_output \
       --format "~{output_format}" \
+      --write_procs ~{cpu} \
       ~{extra_args}
   >>>
 
@@ -32,6 +34,6 @@ task SignalP {
   runtime {
     docker: "signalp:6.0i"
     memory: "4 GB"
-    cpu: 1
+    cpu: cpu
   }
 }

@@ -1,0 +1,7 @@
+# SignalP-6.0	Organism: Eukarya	Timestamp: 20260101000000
+# ID	Prediction	OTHER	SP(Sec/SPI)	CS Position
+XP_036584618.1 histone H3 [Colletotrichum truncatum]	OTHER	1.000000	0.000005
+XP_036575966.1 duf1337 domain-containing protein [Colletotrichum truncatum]	OTHER	1.000000	0.000000
+XP_036586291.1 CHCH domain-containing protein [Colletotrichum truncatum]	SP	0.000237	0.999751	CS pos: 17-18. Pr: 0.9804
+XP_036578154.1 acetyltransferase [Colletotrichum truncatum]	OTHER	1.000000	0.000000
+XP_036586208.1 uncharacterized protein CTRU02_03593 [Colletotrichum truncatum]	SP	0.000284	0.999688	CS pos: 15-16. Pr: 0.9714

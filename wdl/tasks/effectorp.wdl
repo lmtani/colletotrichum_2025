@@ -10,6 +10,13 @@ task EffectorP {
   command <<<
     set -euo pipefail
 
+    # Handle empty input FASTA
+    if [ ! -s "~{fasta}" ]; then
+      touch predictions.tsv effectors.fasta non_effectors.fasta
+      echo "EffectorP: input FASTA is empty, skipping." >&2
+      exit 0
+    fi
+
     python /opt/effectorp/EffectorP.py \
       -i "~{fasta}" \
       ~{if fungal_mode then "-f" else ""} \

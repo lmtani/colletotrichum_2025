@@ -12,6 +12,13 @@ task Pepstats {
   command <<<
     set -euo pipefail
 
+    # Handle empty input FASTA
+    if [ ! -s "~{fasta}" ]; then
+      touch composition_stats.txt small_cysteine_rich.fasta
+      echo "Pepstats: input FASTA is empty, skipping." >&2
+      exit 0
+    fi
+
     pepstats -sequence "~{fasta}" -outfile composition_stats.txt ~{extra_args}
 
     python3 <<'PYEOF'

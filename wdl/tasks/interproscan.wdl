@@ -12,6 +12,13 @@ task InterProScan {
   command <<<
     set -euo pipefail
 
+    # Handle empty input FASTA
+    if [ ! -s "~{fasta}" ]; then
+      touch interproscan_output.tsv interproscan_output.gff3 interproscan_output.json
+      echo "InterProScan: input FASTA is empty, skipping." >&2
+      exit 0
+    fi
+
     /opt/interproscan/interproscan.sh \
       -i "~{fasta}" \
       -f TSV,GFF3,JSON \

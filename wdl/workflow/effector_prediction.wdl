@@ -10,6 +10,8 @@ import "../tasks/filter_predgpi.wdl" as filter_gpi
 import "../tasks/pepstats.wdl" as pepstats
 import "../tasks/effectorp.wdl" as effectorp
 import "../tasks/interproscan.wdl" as interproscan
+import "../tasks/orthofinder.wdl" as orthofinder
+import "../tasks/collect_evidences.wdl" as collect
 
 workflow EffectorPrediction {
   input {
@@ -28,6 +30,19 @@ workflow EffectorPrediction {
     # CPU/thread settings (only for tools that support it)
     Int signalp_cpu = 8
     Int interproscan_cpu = 8
+
+    # OrthoFinder inputs
+    File proteomes_tar_gz
+    String target_species = "Colletotrichum_truncatum_2024"
+    Array[String] pathogenic_species = ["Colletotrichum_musicola", "Colletotrichum_plurivorum", "Colletotrichum_sojae"]
+    Int orthofinder_threads = 8
+  }
+
+  # Step 0: OrthoFinder - comparative genomics (runs in parallel with secretome pipeline)
+  call orthofinder.OrthofinderFromTarGz {
+    input:
+      proteomes_tar_gz = proteomes_tar_gz,
+      threads = orthofinder_threads
   }
 
   # Step 1: Preprocess FASTA (remove short sequences, non-M starts, internal stops)
@@ -102,6 +117,20 @@ workflow EffectorPrediction {
       cpu = interproscan_cpu
   }
 
+  # Step 11: Collect evidences - consolidate all predictions with orthology data
+  call collect.CollectEvidences {
+    input:
+      orthogroups_tsv = OrthofinderFromTarGz.orthogroups_tsv,
+      orthogroups_gene_count = OrthofinderFromTarGz.orthogroups_genecount,
+      unassigned_genes = OrthofinderFromTarGz.ortogroups_unassigned_genes,
+      target_species = target_species,
+      pathogenic_species = pathogenic_species,
+      candidate_secretome = FilterPredGPI.filtered_fasta,
+      effectorp_predictions = EffectorP.predictions,
+      small_cysteine_rich = Pepstats.small_cysteine_rich,
+      interproscan_tsv = InterProScan.output_tsv
+  }
+
   output {
     # Intermediate filtered FASTAs
     File preprocessed_fasta        = PreprocessFasta.filtered_fasta
@@ -133,5 +162,13 @@ workflow EffectorPrediction {
     File interproscan_tsv           = InterProScan.output_tsv
     File interproscan_gff3          = InterProScan.output_gff3
     File interproscan_json          = InterProScan.output_json
+
+    # OrthoFinder outputs
+    File orthofinder_results        = OrthofinderFromTarGz.results_tar_gz
+    File orthogroups_genecount      = OrthofinderFromTarGz.orthogroups_genecount
+    File orthogroups_tsv            = OrthofinderFromTarGz.orthogroups_tsv
+
+    # Evidence table
+    File evidence_table             = CollectEvidences.evidence_table
   }
 }

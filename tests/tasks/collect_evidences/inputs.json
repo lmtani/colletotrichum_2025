@@ -1,0 +1,11 @@
+{
+  "CollectEvidences.orthogroups_tsv": "tests/data/mock_orthogroups.tsv",
+  "CollectEvidences.orthogroups_gene_count": "tests/data/mock_orthogroups_genecount.tsv",
+  "CollectEvidences.unassigned_genes": "tests/data/mock_unassigned_genes.tsv",
+  "CollectEvidences.target_species": "Colletotrichum_truncatum_2024",
+  "CollectEvidences.pathogenic_species": ["Colletotrichum_musicola", "Colletotrichum_plurivorum"],
+  "CollectEvidences.candidate_secretome": "tests/data/mock_candidate_secretome.fasta",
+  "CollectEvidences.effectorp_predictions": "tests/data/mock_effectorp_predictions.tsv",
+  "CollectEvidences.small_cysteine_rich": "tests/data/mock_small_cysteine_rich.fasta",
+  "CollectEvidences.interproscan_tsv": "tests/data/mock_interproscan.tsv"
+}

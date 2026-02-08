@@ -1,0 +1,19 @@
+- name: "Test CollectEvidences with mock data"
+  tags:
+    - collect_evidences
+    - integration
+  command: >
+    miniwdl run
+    --task CollectEvidences
+    -i tests/tasks/collect_evidences/inputs.json
+    -d test-output/.
+    wdl/tasks/collect_evidences.wdl
+  files:
+    - path: "test-output/out/evidence_table/evidence_table.tsv"
+      should_exist: true
+      contains:
+        - "protein_id"
+        - "PROT001"
+        - "PROT002"
+        - "PROT003"
+        - "PROT004"

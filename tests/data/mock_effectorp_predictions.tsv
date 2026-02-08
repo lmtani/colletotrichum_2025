@@ -1,0 +1,6 @@
+# EffectorP 3.0 predictions
+# Identifier	Prediction	Probability
+PROT001	Non-effector	0.123
+PROT002	Effector	0.892
+PROT003	Effector	0.756
+PROT004	Non-effector	0.341

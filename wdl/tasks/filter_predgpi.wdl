@@ -12,6 +12,29 @@ task FilterPredGPI {
     python3 <<'PYEOF'
 import sys
 
+# --- Collect FASTA IDs for lookup ---
+fasta_ids = set()
+with open("~{fasta}") as fin:
+    for line in fin:
+        if line.startswith(">"):
+            fasta_ids.add(line[1:].split()[0])
+
+def resolve_id(raw_id, known_ids):
+    """Resolve a potentially space-stripped ID to a known FASTA ID.
+
+    PredGPI strips all spaces from FASTA headers, turning
+    'XP_036574379.1 Alkali-sensitive ...' into
+    'XP_036574379.1Alkali-sensitive...'. We match by prefix
+    against known FASTA IDs.
+    """
+    candidate = raw_id.split()[0]
+    if candidate in known_ids:
+        return candidate
+    for kid in known_ids:
+        if raw_id.startswith(kid):
+            return kid
+    return candidate
+
 # --- Parse PredGPI GFF3 output ---
 gpi_ids = set()
 
@@ -25,7 +48,7 @@ with open("~{gpi_gff3}") as fh:
         if len(fields) < 3:
             continue
 
-        seq_id = fields[0].split()[0]  # seqname (column 1)
+        seq_id = resolve_id(fields[0], fasta_ids)
         feature = fields[2]  # feature type (column 3)
 
         if feature == "GPI-anchor":

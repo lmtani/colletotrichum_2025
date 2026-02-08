@@ -79,7 +79,7 @@ workflow EffectorPrediction {
       fasta = FilterTMHMM.filtered_fasta
   }
 
-  # Step 8: Pepstats - filter small cysteine-rich proteins
+  # Step 8: Pepstats - characterize secretome composition and flag SCRPs
   call pepstats.Pepstats {
     input:
       fasta = FilterPredGPI.filtered_fasta,
@@ -88,17 +88,17 @@ workflow EffectorPrediction {
       min_cysteine_pct = min_cysteine_pct
   }
 
-  # Step 9: EffectorP - predict effector proteins
+  # Step 9: EffectorP - predict effectors from full candidate secretome
   call effectorp.EffectorP {
     input:
-      fasta = Pepstats.small_cysteine_rich,
+      fasta = FilterPredGPI.filtered_fasta,
       fungal_mode = fungal_mode
   }
 
-  # Step 10: InterProScan - annotate predicted effectors
+  # Step 10: InterProScan - annotate full candidate secretome
   call interproscan.InterProScan {
     input:
-      fasta = EffectorP.effectors_fasta,
+      fasta = FilterPredGPI.filtered_fasta,
       cpu = interproscan_cpu
   }
 
@@ -108,7 +108,7 @@ workflow EffectorPrediction {
     File preprocess_stats           = PreprocessFasta.filter_stats
     File secretome_fasta            = FilterSignalP.secretome_fasta
     File no_tm_fasta                = FilterTMHMM.filtered_fasta
-    File no_gpi_fasta               = FilterPredGPI.filtered_fasta
+    File candidate_secretome         = FilterPredGPI.filtered_fasta
     File small_cysteine_rich_fasta  = Pepstats.small_cysteine_rich
     File effectors_fasta            = EffectorP.effectors_fasta
 

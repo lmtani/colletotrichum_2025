@@ -1,4 +1,4 @@
 {
   "EffectorPrediction.proteome_fasta": "data/proteomes/Colletotrichum_truncatum_2024.faa",
-  "EffectorPrediction.proteomes_tar_gz": "data/proteomes.tar.gz"
+  "EffectorPrediction.proteomes_tar_gz": "data/related/proteomes.tar.gz"
 }

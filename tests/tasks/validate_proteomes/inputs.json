@@ -1,0 +1,5 @@
+{
+  "ValidateProteomes.proteomes_tar_gz": "tests/data/mock_proteomes.tar.gz",
+  "ValidateProteomes.target_species": "Colletotrichum_truncatum_2024",
+  "ValidateProteomes.pathogenic_species": ["Colletotrichum_musicola", "Colletotrichum_plurivorum"]
+}

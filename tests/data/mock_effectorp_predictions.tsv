@@ -1,6 +1,5 @@
-# EffectorP 3.0 predictions
-# Identifier	Prediction	Probability
-PROT001	Non-effector	0.123
-PROT002	Effector	0.892
-PROT003	Effector	0.756
-PROT004	Non-effector	0.341
+# Identifier	Cytoplasmic effector	Apoplastic effector	Non-effector	Prediction
+PROT001	-	-	Y (0.877)	Non-effector
+PROT002	Y (0.892)	Y (0.756)	-	Cytoplasmic/apoplastic effector
+PROT003	-	Y (0.830)	-	Apoplastic effector
+PROT004	-	-	Y (0.659)	Non-effector

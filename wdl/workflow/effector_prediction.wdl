@@ -11,6 +11,7 @@ import "../tasks/pepstats.wdl" as pepstats
 import "../tasks/effectorp.wdl" as effectorp
 import "../tasks/interproscan.wdl" as interproscan
 import "../tasks/orthofinder.wdl" as orthofinder
+import "../tasks/validate_proteomes.wdl" as validate
 import "../tasks/collect_evidences.wdl" as collect
 
 workflow EffectorPrediction {
@@ -38,10 +39,18 @@ workflow EffectorPrediction {
     Int orthofinder_threads = 8
   }
 
-  # Step 0: OrthoFinder - comparative genomics (runs in parallel with secretome pipeline)
-  call orthofinder.OrthofinderFromTarGz {
+  # Step 0a: Validate proteomes - fail fast if target/pathogenic species missing from tar.gz
+  call validate.ValidateProteomes {
     input:
       proteomes_tar_gz = proteomes_tar_gz,
+      target_species = target_species,
+      pathogenic_species = pathogenic_species
+  }
+
+  # Step 0b: OrthoFinder - comparative genomics (runs in parallel with secretome pipeline)
+  call orthofinder.OrthofinderFromTarGz {
+    input:
+      proteomes_tar_gz = ValidateProteomes.validated_tar_gz,
       threads = orthofinder_threads
   }
 

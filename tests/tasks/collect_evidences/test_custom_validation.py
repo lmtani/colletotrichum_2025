@@ -35,7 +35,7 @@ def test_outputs_json_has_all_keys(workflow_dir):
 
 @pytest.mark.workflow("Test CollectEvidences with mock data")
 def test_header_has_expected_columns(workflow_dir):
-    """evidence_table.tsv must have exactly 8 columns."""
+    """evidence_table.tsv must have exactly 9 columns."""
     header, _ = _read_evidence_table(workflow_dir)
     expected = [
         "protein_id",
@@ -43,7 +43,8 @@ def test_header_has_expected_columns(workflow_dir):
         "lineage_category",
         "n_species_in_og",
         "effectorp_prediction",
-        "effectorp_probability",
+        "effectorp_cytoplasmic",
+        "effectorp_apoplastic",
         "is_scrp",
         "interproscan_domains",
     ]
@@ -67,7 +68,9 @@ def test_broadly_shared_protein(workflow_dir):
     assert row["orthogroup"] == "OG0000001"
     assert row["lineage_category"] == "broadly_shared"
     assert row["n_species_in_og"] == "5"
-    assert row["effectorp_prediction"] == "non-effector"
+    assert row["effectorp_prediction"] == "Non-effector"
+    assert row["effectorp_cytoplasmic"] == "0.0"
+    assert row["effectorp_apoplastic"] == "0.0"
     assert row["is_scrp"] == "false"
     assert "PF00188" in row["interproscan_domains"]
 
@@ -82,7 +85,9 @@ def test_pathogen_specific_protein(workflow_dir):
     assert row["orthogroup"] == "OG0000002"
     assert row["lineage_category"] == "pathogen_specific"
     assert row["n_species_in_og"] == "3"
-    assert row["effectorp_prediction"] == "effector"
+    assert row["effectorp_prediction"] == "Cytoplasmic/apoplastic effector"
+    assert row["effectorp_cytoplasmic"] == "0.892"
+    assert row["effectorp_apoplastic"] == "0.756"
     assert row["is_scrp"] == "true"
     assert "SSF57095" in row["interproscan_domains"]
 
@@ -97,7 +102,9 @@ def test_species_specific_protein(workflow_dir):
     assert row["orthogroup"] == "OG0000003"
     assert row["lineage_category"] == "species_specific"
     assert row["n_species_in_og"] == "1"
-    assert row["effectorp_prediction"] == "effector"
+    assert row["effectorp_prediction"] == "Apoplastic effector"
+    assert row["effectorp_cytoplasmic"] == "0.0"
+    assert row["effectorp_apoplastic"] == "0.83"
     assert row["is_scrp"] == "false"
 
 
@@ -111,6 +118,8 @@ def test_unassigned_protein(workflow_dir):
     assert row["orthogroup"] == "unassigned"
     assert row["lineage_category"] == "unassigned"
     assert row["n_species_in_og"] == "0"
-    assert row["effectorp_prediction"] == "non-effector"
+    assert row["effectorp_prediction"] == "Non-effector"
+    assert row["effectorp_cytoplasmic"] == "0.0"
+    assert row["effectorp_apoplastic"] == "0.0"
     assert row["is_scrp"] == "false"
     assert row["interproscan_domains"] == ""

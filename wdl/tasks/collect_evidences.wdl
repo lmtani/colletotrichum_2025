@@ -18,7 +18,7 @@ task CollectEvidences {
 
     # Handle empty candidate_secretome
     if [ ! -s "~{candidate_secretome}" ]; then
-      printf 'protein_id\torthogroup\tlineage_category\tn_species_in_og\teffectorp_prediction\teffectorp_probability\tis_scrp\tinterproscan_domains\n' > evidence_table.tsv
+      printf 'protein_id\torthogroup\tlineage_category\tn_species_in_og\teffectorp_prediction\teffectorp_cytoplasmic\teffectorp_apoplastic\tis_scrp\tinterproscan_domains\n' > evidence_table.tsv
       echo "CollectEvidences: candidate_secretome is empty, writing header only." >&2
       exit 0
     fi
@@ -120,21 +120,32 @@ with open(gene_count_tsv) as fh:
             og_lineage[og_id] = "species_specific"
 
 # --- 5. Parse EffectorP predictions ---
+# EffectorP 3.0 output columns:
+# Identifier | Cytoplasmic effector | Apoplastic effector | Non-effector | Prediction
 effectorp_data = {}
+
+def _parse_prob(cell):
+    """Extract probability from EffectorP cell like 'Y (0.894)' or '-'."""
+    cell = cell.strip()
+    if cell == "-":
+        return 0.0
+    try:
+        return float(cell.split("(")[1].rstrip(")"))
+    except (IndexError, ValueError):
+        return 0.0
+
 with open(effectorp_file) as fh:
     for line in fh:
         if line.startswith("#") or line.strip() == "":
             continue
         fields = line.rstrip("\n").split("\t")
-        if len(fields) < 3:
+        if len(fields) < 5:
             continue
         protein_id = fields[0].split()[0]
-        prediction = fields[1].strip().lower()
-        try:
-            probability = float(fields[2].strip())
-        except (ValueError, IndexError):
-            probability = 0.0
-        effectorp_data[protein_id] = (prediction, probability)
+        cyto_prob = _parse_prob(fields[1])
+        apo_prob = _parse_prob(fields[2])
+        prediction = fields[4].strip()
+        effectorp_data[protein_id] = (prediction, cyto_prob, apo_prob)
 
 # --- 6. Parse SCRP FASTA ---
 scrp_ids = set()
@@ -164,7 +175,8 @@ with open(interproscan_file) as fh:
 # --- 8. Generate evidence table ---
 with open("evidence_table.tsv", "w") as out:
     out.write("protein_id\torthogroup\tlineage_category\tn_species_in_og\t"
-              "effectorp_prediction\teffectorp_probability\tis_scrp\tinterproscan_domains\n")
+              "effectorp_prediction\teffectorp_cytoplasmic\teffectorp_apoplastic\t"
+              "is_scrp\tinterproscan_domains\n")
 
     for pid in secretome_ids:
         og = protein_to_og.get(pid, "unassigned")
@@ -175,11 +187,11 @@ with open("evidence_table.tsv", "w") as out:
             lineage = og_lineage.get(og, "broadly_shared")
             n_species = og_n_species.get(og, 0)
 
-        ep_pred, ep_prob = effectorp_data.get(pid, ("", 0.0))
+        ep_pred, ep_cyto, ep_apo = effectorp_data.get(pid, ("", 0.0, 0.0))
         is_scrp = "true" if pid in scrp_ids else "false"
         domains = ";".join(interproscan_annots.get(pid, []))
 
-        out.write(f"{pid}\t{og}\t{lineage}\t{n_species}\t{ep_pred}\t{ep_prob}\t{is_scrp}\t{domains}\n")
+        out.write(f"{pid}\t{og}\t{lineage}\t{n_species}\t{ep_pred}\t{ep_cyto}\t{ep_apo}\t{is_scrp}\t{domains}\n")
 
 print(f"CollectEvidences: wrote {len(secretome_ids)} rows to evidence_table.tsv", file=sys.stderr)
 PYEOF

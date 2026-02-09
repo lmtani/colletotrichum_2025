@@ -1,0 +1,31 @@
+- name: "Test ValidateProteomes with valid species"
+  tags:
+    - validate_proteomes
+    - integration
+  command: >
+    miniwdl run
+    --task ValidateProteomes
+    -i tests/tasks/validate_proteomes/inputs.json
+    -d test-output/.
+    wdl/tasks/validate_proteomes.wdl
+  files:
+    - path: "test-output/out/validated_tar_gz/validated_proteomes.tar.gz"
+      should_exist: true
+
+- name: "Test ValidateProteomes fails with missing species"
+  tags:
+    - validate_proteomes
+    - integration
+  command: >
+    miniwdl run
+    --task ValidateProteomes
+    -i tests/tasks/validate_proteomes/inputs_fail.json
+    -d test-output/.
+    wdl/tasks/validate_proteomes.wdl
+  exit_code: 1
+  files:
+    - path: "test-output/stderr.txt"
+      should_exist: true
+      contains:
+        - "FAIL-FAST"
+        - "Colletotrichum_MISSING_species"

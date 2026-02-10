@@ -13,6 +13,9 @@
       should_exist: true
       contains:
         - "protein_id"
+        - "protein_length"
+        - "cysteine_count"
+        - "priority_score"
         - "PROT001"
         - "PROT002"
         - "PROT003"

@@ -35,7 +35,7 @@ def test_outputs_json_has_all_keys(workflow_dir):
 
 @pytest.mark.workflow("Test CollectEvidences with mock data")
 def test_header_has_expected_columns(workflow_dir):
-    """evidence_table.tsv must have exactly 9 columns."""
+    """evidence_table.tsv must have exactly 12 columns."""
     header, _ = _read_evidence_table(workflow_dir)
     expected = [
         "protein_id",
@@ -47,6 +47,9 @@ def test_header_has_expected_columns(workflow_dir):
         "effectorp_apoplastic",
         "is_scrp",
         "interproscan_domains",
+        "protein_length",
+        "cysteine_count",
+        "priority_score",
     ]
     assert header == expected
 
@@ -73,6 +76,9 @@ def test_broadly_shared_protein(workflow_dir):
     assert row["effectorp_apoplastic"] == "0.0"
     assert row["is_scrp"] == "false"
     assert "PF00188" in row["interproscan_domains"]
+    assert row["protein_length"] == "54"
+    assert row["cysteine_count"] == "2"
+    assert row["priority_score"] == "1.000"
 
 
 @pytest.mark.workflow("Test CollectEvidences with mock data")
@@ -90,6 +96,9 @@ def test_pathogen_specific_protein(workflow_dir):
     assert row["effectorp_apoplastic"] == "0.756"
     assert row["is_scrp"] == "true"
     assert "SSF57095" in row["interproscan_domains"]
+    assert row["protein_length"] == "51"
+    assert row["cysteine_count"] == "8"
+    assert row["priority_score"] == "4.892"
 
 
 @pytest.mark.workflow("Test CollectEvidences with mock data")
@@ -106,6 +115,9 @@ def test_species_specific_protein(workflow_dir):
     assert row["effectorp_cytoplasmic"] == "0.0"
     assert row["effectorp_apoplastic"] == "0.83"
     assert row["is_scrp"] == "false"
+    assert row["protein_length"] == "51"
+    assert row["cysteine_count"] == "7"
+    assert row["priority_score"] == "5.830"
 
 
 @pytest.mark.workflow("Test CollectEvidences with mock data")
@@ -123,3 +135,26 @@ def test_unassigned_protein(workflow_dir):
     assert row["effectorp_apoplastic"] == "0.0"
     assert row["is_scrp"] == "false"
     assert row["interproscan_domains"] == ""
+    assert row["protein_length"] == "51"
+    assert row["cysteine_count"] == "2"
+    assert row["priority_score"] == "3.000"
+
+
+@pytest.mark.workflow("Test CollectEvidences with mock data")
+def test_priority_score_ordering(workflow_dir):
+    """Priority scores must follow: species_specific > pathogen_specific > unassigned > broadly_shared."""
+    _, rows = _read_evidence_table(workflow_dir)
+    scores = {r["protein_id"]: float(r["priority_score"]) for r in rows}
+    # PROT003 (species_specific) > PROT002 (pathogen_specific) > PROT004 (unassigned) > PROT001 (broadly_shared)
+    assert scores["PROT003"] > scores["PROT002"]
+    assert scores["PROT002"] > scores["PROT004"]
+    assert scores["PROT004"] > scores["PROT001"]
+
+
+@pytest.mark.workflow("Test CollectEvidences with mock data")
+def test_priority_score_range(workflow_dir):
+    """All priority scores must be in [0.0, 7.0]."""
+    _, rows = _read_evidence_table(workflow_dir)
+    for row in rows:
+        score = float(row["priority_score"])
+        assert 0.0 <= score <= 7.0, f"{row['protein_id']} score {score} out of range"

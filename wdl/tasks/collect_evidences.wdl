@@ -18,7 +18,7 @@ task CollectEvidences {
 
     # Handle empty candidate_secretome
     if [ ! -s "~{candidate_secretome}" ]; then
-      printf 'protein_id\torthogroup\tlineage_category\tn_species_in_og\teffectorp_prediction\teffectorp_cytoplasmic\teffectorp_apoplastic\tis_scrp\tinterproscan_domains\n' > evidence_table.tsv
+      printf 'protein_id\torthogroup\tlineage_category\tn_species_in_og\teffectorp_prediction\teffectorp_cytoplasmic\teffectorp_apoplastic\tis_scrp\tinterproscan_domains\tprotein_length\tcysteine_count\tpriority_score\n' > evidence_table.tsv
       echo "CollectEvidences: candidate_secretome is empty, writing header only." >&2
       exit 0
     fi
@@ -37,12 +37,23 @@ effectorp_file = "~{effectorp_predictions}"
 scrp_fasta = "~{small_cysteine_rich}"
 interproscan_file = "~{interproscan_tsv}"
 
-# --- 1. Parse candidate_secretome IDs ---
+# --- 1. Parse candidate_secretome IDs and sequences ---
 secretome_ids = []
+secretome_seqs = {}
+_current_id = None
+_current_seq = []
 with open(candidate_secretome) as fh:
     for line in fh:
         if line.startswith(">"):
-            secretome_ids.append(line[1:].split()[0])
+            if _current_id is not None:
+                secretome_seqs[_current_id] = "".join(_current_seq)
+            _current_id = line[1:].split()[0]
+            _current_seq = []
+            secretome_ids.append(_current_id)
+        else:
+            _current_seq.append(line.strip())
+    if _current_id is not None:
+        secretome_seqs[_current_id] = "".join(_current_seq)
 
 # --- 2. Build protein -> OG mapping from Orthogroups.tsv ---
 protein_to_og = {}
@@ -173,10 +184,13 @@ with open(interproscan_file) as fh:
         interproscan_annots.setdefault(protein_id, []).append(annot)
 
 # --- 8. Generate evidence table ---
+lineage_scores = {"species_specific": 3, "pathogen_specific": 2, "unassigned": 1, "broadly_shared": 0}
+
 with open("evidence_table.tsv", "w") as out:
     out.write("protein_id\torthogroup\tlineage_category\tn_species_in_og\t"
               "effectorp_prediction\teffectorp_cytoplasmic\teffectorp_apoplastic\t"
-              "is_scrp\tinterproscan_domains\n")
+              "is_scrp\tinterproscan_domains\t"
+              "protein_length\tcysteine_count\tpriority_score\n")
 
     for pid in secretome_ids:
         og = protein_to_og.get(pid, "unassigned")
@@ -191,7 +205,20 @@ with open("evidence_table.tsv", "w") as out:
         is_scrp = "true" if pid in scrp_ids else "false"
         domains = ";".join(interproscan_annots.get(pid, []))
 
-        out.write(f"{pid}\t{og}\t{lineage}\t{n_species}\t{ep_pred}\t{ep_cyto}\t{ep_apo}\t{is_scrp}\t{domains}\n")
+        seq = secretome_seqs.get(pid, "")
+        protein_length = len(seq)
+        cysteine_count = seq.upper().count("C")
+
+        score = lineage_scores.get(lineage, 0)
+        score += max(ep_cyto, ep_apo)
+        if is_scrp == "true":
+            score += 1
+        if not domains:
+            score += 1
+        if protein_length <= 300:
+            score += 1
+
+        out.write(f"{pid}\t{og}\t{lineage}\t{n_species}\t{ep_pred}\t{ep_cyto}\t{ep_apo}\t{is_scrp}\t{domains}\t{protein_length}\t{cysteine_count}\t{score:.3f}\n")
 
 print(f"CollectEvidences: wrote {len(secretome_ids)} rows to evidence_table.tsv", file=sys.stderr)
 PYEOF

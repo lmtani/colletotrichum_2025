@@ -1,0 +1,20 @@
+- name: "Test Localizer with C. truncatum subset"
+  tags:
+    - localizer
+    - integration
+  command: >
+    miniwdl run
+    --task Localizer
+    -i tests/tasks/localizer/inputs.json
+    -d test-output/.
+    wdl/tasks/localizer.wdl
+  files:
+    - path: "test-output/out/predictions/results.txt"
+      should_exist: true
+      contains:
+        - "Identifier"
+        - "Chloroplast"
+        - "Mitochondria"
+        - "Nucleus"
+      must_not_contain:
+        - "Error"

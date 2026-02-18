@@ -1,0 +1,1 @@
+ uv run miniwdl run -i wdl/workflow/effector_prediction_inputs.json wdl/workflow/effector_prediction.wdl --verbose --cfg miniwdl.conf

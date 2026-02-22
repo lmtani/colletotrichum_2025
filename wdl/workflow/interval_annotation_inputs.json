@@ -1,6 +1,6 @@
 {
-  "IntervalAnnotation.bed_intervals": "/path/to/intervals.bed",
-  "IntervalAnnotation.genome_gff3": "/path/to/genome.gff3",
-  "IntervalAnnotation.protein_fasta": "/path/to/proteins.faa",
+  "IntervalAnnotation.bed_intervals": "data/genome/tajimad_intervals.bed",
+  "IntervalAnnotation.genome_gff3": "data/genome/GCF_014235925.2_CTRU02v2_genomic.gff",
+  "IntervalAnnotation.protein_fasta": "data/proteomes/Colletotrichum_truncatum_2024.faa",
   "IntervalAnnotation.interproscan_cpu": 4
 }

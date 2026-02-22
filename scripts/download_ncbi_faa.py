@@ -36,7 +36,7 @@ from Bio import Entrez
 # CONFIGURAÇÕES
 # =========================
 
-Entrez.email = "ltaniguti@gmail.com"  # obrigatório pelo NCBI
+Entrez.email = "<email>"  # obrigatório pelo NCBI
 
 OUTDIR = Path("data/proteomes")
 OUTDIR.mkdir(parents=True, exist_ok=True)

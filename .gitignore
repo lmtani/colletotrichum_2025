@@ -5,3 +5,6 @@ releases/
 test-output/
 *.pyc
 *.tar.gz
+!tests/data/*.tar.gz
+*_EffectorPrediction/
+.cache

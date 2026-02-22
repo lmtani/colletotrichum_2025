@@ -1,0 +1,4 @@
+interval_chrom	interval_start	interval_end	gff3_seqid	gene_start	gene_end	gene_strand	gene_id
+scaffold_1	1000	5000	scaffold_1	2000	4000	+	gene-LOC001
+scaffold_1	8000	12000	scaffold_1	9000	11000	-	gene-LOC002
+scaffold_2	3000	7000	scaffold_2	4000	6000	+	gene-LOC003

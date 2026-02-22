@@ -1,0 +1,3 @@
+{
+  "ParseGff3ProteinMap.gff3": "tests/data/mock_genome.gff3"
+}

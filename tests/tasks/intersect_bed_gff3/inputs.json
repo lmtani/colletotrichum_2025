@@ -1,0 +1,4 @@
+{
+  "IntersectBedGff3.bed": "tests/data/mock_intervals.bed",
+  "IntersectBedGff3.gff3": "tests/data/mock_genome.gff3"
+}

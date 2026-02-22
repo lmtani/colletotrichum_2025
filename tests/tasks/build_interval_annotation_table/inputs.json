@@ -1,0 +1,5 @@
+{
+  "BuildIntervalAnnotationTable.interval_protein_map": "tests/data/mock_interval_protein_map.tsv",
+  "BuildIntervalAnnotationTable.protein_fasta": "tests/data/mock_proteins_for_intervals.fasta",
+  "BuildIntervalAnnotationTable.interproscan_tsv": "tests/data/mock_interproscan_intervals.tsv"
+}

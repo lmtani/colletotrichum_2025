@@ -1,0 +1,5 @@
+{
+  "ExtractProteins.overlapping_genes": "tests/data/mock_overlapping_genes.tsv",
+  "ExtractProteins.gene_protein_map": "tests/data/mock_gene_protein_map.tsv",
+  "ExtractProteins.protein_fasta": "tests/data/mock_proteins_for_intervals.fasta"
+}

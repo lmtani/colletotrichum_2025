@@ -1,0 +1,19 @@
+- name: "Test BuildIntervalAnnotationTable with mock data"
+  tags:
+    - build_interval_annotation_table
+    - integration
+  command: >
+    miniwdl run
+    --task BuildIntervalAnnotationTable
+    -i tests/tasks/build_interval_annotation_table/inputs.json
+    -d test-output/.
+    wdl/tasks/build_interval_annotation_table.wdl
+  files:
+    - path: "test-output/out/interval_annotations/interval_annotations.tsv"
+      should_exist: true
+      contains:
+        - "XP_001.1"
+        - "XP_002.1"
+        - "XP_003.1"
+        - "Pfam:PF00188"
+        - "GO:0005576"

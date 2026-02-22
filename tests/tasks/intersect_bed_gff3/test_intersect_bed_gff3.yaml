@@ -1,0 +1,19 @@
+- name: "Test IntersectBedGff3 with mock data"
+  tags:
+    - intersect_bed_gff3
+    - integration
+  command: >
+    miniwdl run
+    --task IntersectBedGff3
+    -i tests/tasks/intersect_bed_gff3/inputs.json
+    -d test-output/.
+    wdl/tasks/intersect_bed_gff3.wdl
+  files:
+    - path: "test-output/out/overlapping_genes/overlapping_genes.tsv"
+      should_exist: true
+      contains:
+        - "gene-LOC001"
+        - "gene-LOC002"
+        - "gene-LOC003"
+      must_not_contain:
+        - "gene-LOC004"

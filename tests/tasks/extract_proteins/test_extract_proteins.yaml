@@ -1,0 +1,25 @@
+- name: "Test ExtractProteins with mock data"
+  tags:
+    - extract_proteins
+    - integration
+  command: >
+    miniwdl run
+    --task ExtractProteins
+    -i tests/tasks/extract_proteins/inputs.json
+    -d test-output/.
+    wdl/tasks/extract_proteins.wdl
+  files:
+    - path: "test-output/out/extracted_fasta/extracted_proteins.fasta"
+      should_exist: true
+      contains:
+        - "XP_001.1"
+        - "XP_002.1"
+        - "XP_003.1"
+      must_not_contain:
+        - "XP_004.1"
+    - path: "test-output/out/interval_protein_map/interval_protein_map.tsv"
+      should_exist: true
+      contains:
+        - "gene-LOC001"
+        - "gene-LOC002"
+        - "gene-LOC003"

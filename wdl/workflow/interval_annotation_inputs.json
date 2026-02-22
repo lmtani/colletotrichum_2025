@@ -1,0 +1,6 @@
+{
+  "IntervalAnnotation.bed_intervals": "/path/to/intervals.bed",
+  "IntervalAnnotation.genome_gff3": "/path/to/genome.gff3",
+  "IntervalAnnotation.protein_fasta": "/path/to/proteins.faa",
+  "IntervalAnnotation.interproscan_cpu": 4
+}

@@ -1,0 +1,13 @@
+##gff-version 3
+scaffold_1	RefSeq	gene	2000	4000	.	+	.	ID=gene-LOC001;Name=LOC001
+scaffold_1	RefSeq	mRNA	2000	4000	.	+	.	ID=rna-XM_001;Parent=gene-LOC001
+scaffold_1	RefSeq	CDS	2100	3900	.	+	0	ID=cds-XP_001.1;Parent=rna-XM_001;protein_id=XP_001.1
+scaffold_1	RefSeq	gene	9000	11000	.	-	.	ID=gene-LOC002;Name=LOC002
+scaffold_1	RefSeq	mRNA	9000	11000	.	-	.	ID=rna-XM_002;Parent=gene-LOC002
+scaffold_1	RefSeq	CDS	9100	10900	.	-	0	ID=cds-XP_002.1;Parent=rna-XM_002;protein_id=XP_002.1
+scaffold_2	RefSeq	gene	4000	6000	.	+	.	ID=gene-LOC003;Name=LOC003
+scaffold_2	RefSeq	mRNA	4000	6000	.	+	.	ID=rna-XM_003;Parent=gene-LOC003
+scaffold_2	RefSeq	CDS	4100	5900	.	+	0	ID=cds-XP_003.1;Parent=rna-XM_003;protein_id=XP_003.1
+scaffold_2	RefSeq	gene	15000	20000	.	+	.	ID=gene-LOC004;Name=LOC004
+scaffold_2	RefSeq	mRNA	15000	20000	.	+	.	ID=rna-XM_004;Parent=gene-LOC004
+scaffold_2	RefSeq	CDS	15100	19900	.	+	0	ID=cds-XP_004.1;Parent=rna-XM_004;protein_id=XP_004.1
